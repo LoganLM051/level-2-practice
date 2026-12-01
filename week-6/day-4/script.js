@@ -32,13 +32,39 @@ const characterList = document.getElementById("character-list");
 //        ERROR:    wrap it all in try/catch. In the catch: console.log(error); and a friendly message.
 // Check: 2 summary cards (20, 15) and 20 character cards with pictures.
 
-const url = "";
+const url = "https://rickandmortyapi.com/api/character";
 
 
 async function loadCharacters() {
   // Step 1 goes here
+  try {
+    statusText.textContent = "Loading characters...";
+
+  const response = await fetch(url);
+
+  if(!response.ok) {
+    statusText.textContent = `Something went wrong: ${response.status}`
+    return;
+  }
+
+
+  const data = await response.json();
+  console.log(data);
+
+  statusText.textContent = "";
+
+
+  showSummaries(data.results);
+  showCards(data.results);
+
+  } catch (error) {
+    console.log(error);
+    statusText.textContent = "Something went wrong. Check the console log.";
+  }
 
 }
+  
+
 
 loadCharacters();
 
@@ -61,6 +87,14 @@ function showSummaries(characters) {
   // Show how many with addSummary("Dead", dead.length).
   // Check: 6. That's the 6 gray cards.
 
+  const dead = characters.filter(function (character) {
+    return character.status === "Dead";
+  });
+  console.log("Dead", dead.length);
+  addSummary("Dead", dead.length);
+
+
+
 
   // ---------- Step 3: map (CHANGE every one) ----------
   // EXAMPLE: turn 20 character objects into 20 names.
@@ -75,6 +109,12 @@ function showSummaries(characters) {
   //   names → episodeCounts,  character.name → character.episode.length,  "Names:" → "Episodes:"
   // Check: the console shows Episodes: and 20 numbers, starting 51, 51, 42, 42...
 
+  const episodeCounts = characters.map(function (character) {
+    return character.episode.length;
+  });
+
+  console.log("Episodes:", episodeCounts);
+
 
   // ---------- Step 4: reduce (SQUISH into one) ----------
   // EXAMPLE: add up your episodeCounts from Step 3 (51 + 51 + 42 + ...).
@@ -88,6 +128,12 @@ function showSummaries(characters) {
   // YOUR TURN: the AVERAGE episodes per character (total ÷ 20, rounded). Write this one line:
   //   addSummary("Average episodes", Math.round(totalEpisodes / episodeCounts.length));
   // Check: a card that says 12.
+  const totalEpisodes = episodeCounts.reduce(function (total, number){
+    return total + number;
+}, 0);
+addSummary("Episodes, all added up", totalEpisodes);
+addSummary("Average episodes", Math.round(totalEpisodes / episodeCounts.length));
+
 
 }
 
