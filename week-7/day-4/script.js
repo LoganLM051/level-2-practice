@@ -45,8 +45,18 @@ function makeCard(item){
     const name = item.title;
 
     const card = document.createElement("div");
-    card.className = "bg-white round-xl shadow p-4";
-    // card.textContent = name;
+    card.className = "bg-white rounded-xl shadow p-4";
+
+    if (item.show.image) {
+        const picture = document.createElement("img");
+        picture.src = item.show.image.medium;
+        picture.alt = name;
+        picture.className = "h-64 mx-auto rounded-lg mb-3";
+        card.appendChild(picture);
+    }
+
+
+
     const title = document.createElement("h2");
     title.className = "text-lg font-semibold";
     title.textContent = name;
