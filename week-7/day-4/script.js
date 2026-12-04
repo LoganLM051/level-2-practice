@@ -27,10 +27,10 @@ let myList = [];
 //   - After the function: searchButton calls search on click.
     
 async function search() {
-    const url = `https://openlibrary.org/search.json?q=${searchBox.value}&limit=10`;
+    const url = `https://api.tvmaze.com/search/shows?q=${searchBox.value}`;
     const response = await fetch(url);
     const data = await response.json();
-    const items = data.docs;
+    const items = data;
 
     results.textContent = "";
     items.forEach(function (item){
@@ -42,7 +42,7 @@ searchButton.addEventListener("click", search);
 // step 2 from day 4 
 
 function makeCard(item){
-    const name = item.title;
+    const name = item.show.name;
 
     const card = document.createElement("div");
     card.className = "bg-white rounded-xl shadow p-4";
@@ -118,3 +118,57 @@ if (saved) {
 }
 showList();
 
+const noteName = document.getElementById("note-name");
+const noteStars = document.getElementById("note-stars");
+const noteText = document.getElementById("note-text");
+const noteSaveButton = document.getElementById("note-save");
+const notesBox = document.getElementById("notes");
+
+
+let notes = [];
+
+function saveNote(){
+    const note = {
+        name: noteName.value,
+        stars: Number(noteStars.value),
+        text:noteText.value
+    };
+    notes.unshift(note); 
+    localStorage.setItem("notes", JSON.stringify(notes));
+    showNotes();
+}
+
+noteSaveButton.addEventListener("click", saveNote);
+
+function showNotes() {
+    notesBox.textContent = "";
+    notes.forEach(function (note){
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-xl shadow p-4";
+
+
+        const title= document.createElement("h3");
+        title.className = "font-semibold";
+        title.textContent = note.name;
+
+        const stars = document.createElement("p");
+        stars.className = "font-semibold";
+        stars.textContent = "★".repeat(note.stars);
+
+        const text = document.createElement("p");
+        text.className = "text-sm text-slate-500";
+        text.textContent = note.text;
+
+    card.appendChild(title);
+    card.appendChild(stars);
+    card.appendChild(text);
+    notesBox.appendChild(card);
+    });
+}
+
+const savedNotes = localStorage.getItem("notes"); 
+if (savedNotes) {
+    notes = JSON.parse(savedNotes);
+}
+
+showNotes();
